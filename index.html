@@ -91,6 +91,15 @@
             background: linear-gradient(135deg, #a81616, #6b0d0d);
             color: #fff;
         }
+        .btn-wa-camp {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+        }
+        .btn-wa-camp:hover {
+            background: #15803d;
+            color: #fff;
+        }
     </style>
 </head>
 <body>
@@ -162,7 +171,7 @@
 
                 <div id="slip" class="d-none text-center">
                     <div class="alert alert-success fw-semibold">
-                        ✅ तुमची नोंदणी यशस्वी झाली आहे! रक्तदानाबद्दल धन्यवाद.
+                        ✅ नोंदणी पूर्ण झाली आहे!
                     </div>
                     <div class="border border-danger rounded p-3 mb-3 text-start bg-light">
                         <div class="text-center fw-bold text-danger mb-2">रक्तदाता नोंदणी पावती</div>
@@ -174,6 +183,10 @@
                         <p class="mb-0"><b>रक्तगट:</b> <span id="s_bg"></span></p>
                     </div>
 
+                    <a id="waDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa-camp w-100 fw-bold py-2 mb-2">
+                        WhatsApp उघडा (<span id="s_camp_wp"></span>)
+                    </a>
+
                     <button onclick="location.reload()" class="btn btn-outline-danger w-100">नवीन नोंदणी करा</button>
                 </div>
             </div>
@@ -182,17 +195,18 @@
 </div>
 
 <script>
-const SCRIPT_URL = "TUMCHI_WEB_APP_URL";
+const SCRIPT_URL = "";
 const DEFAULT_RANGE = "०६/१२/२०२६ – २०/१२/२०२६";
 
+// प्रत्येक शिबिराचा वेगळा WhatsApp नंबर (91 + 10 अंकी नंबर, फक्त अंक)
 const CAMPS = [
-    { key: "pirkon",    name: "कर्मवीर भाऊराव पाटील विद्यालय, पिरकोन", date: "०६/१२/२०२६", iso: "2026-12-06" },
-    { key: "pagote",    name: "रायगड जिल्हा परिषद शाळा, पागोटे",      date: "०६/१२/२०२६", iso: "2026-12-06" },
-    { key: "chirner",   name: "पी. पी. खारपाटील इंम्लिश मीडियम स्कूल, चिरनेर", date: "१३/१२/२०२६", iso: "2026-12-13" },
-    { key: "uran",      name: "इंदिरा गांधी ग्रामीण रुग्णालय, उरण",  date: "१३/१२/२०२६", iso: "2026-12-13" },
-    { key: "jnpt",      name: "जेएनपीटी शॉपिंग सेंटर",                date: "१६/१२/२०२६", iso: "2026-12-16" },
-    { key: "mothi_jui", name: "उरण तालुका महिला सेना मोठी जुई",        date: "२०/१२/२०२६", iso: "2026-12-20" },
-    { key: "khopate",   name: "रायगड जिल्हा परिषद शाळा, खोपटे",      date: "२०/१२/२०२६", iso: "2026-12-20" }
+    { key: "pirkon",    name: "कर्मवीर भाऊराव पाटील विद्यालय, पिरकोन", date: "०६/१२/२०२६", iso: "2026-12-06", whatsapp: "8450928057" },
+    { key: "pagote",    name: "रायगड जिल्हा परिषद शाळा, पागोटे",      date: "०६/१२/२०२६", iso: "2026-12-06", whatsapp: "8450928057" },
+    { key: "chirner",   name: "पी. पी. खारपाटील इंम्लिश मीडियम स्कूल, चिरनेर", date: "१३/१२/२०२६", iso: "2026-12-13", whatsapp: "+919004200681" },
+    { key: "uran",      name: "इंदिरा गांधी ग्रामीण रुग्णालय, उरण",  date: "१३/१२/२०२६", iso: "2026-12-13", whatsapp: "+919969588412" },
+    { key: "jnpt",      name: "जेएनपीटी शॉपिंग सेंटर",                date: "१६/१२/२०२६", iso: "2026-12-16", whatsapp: "+917506227194" },
+    { key: "mothi_jui", name: "उरण तालुका महिला सेना मोठी जुई",        date: "२०/१२/२०२६", iso: "2026-12-20", whatsapp: "+919082245715" },
+    { key: "khopate",   name: "रायगड जिल्हा परिषद शाळा, खोपटे",      date: "२०/१२/२०२६", iso: "2026-12-20", whatsapp: "+919987456630" }
 ];
 
 const now = new Date();
@@ -220,6 +234,7 @@ CAMPS.forEach(c => {
     opt.value = c.name;
     opt.dataset.date = c.date;
     opt.dataset.iso = c.iso;
+    opt.dataset.whatsapp = c.whatsapp;
     opt.dataset.closed = isClosed ? "1" : "0";
     opt.textContent = c.name + " (" + c.date + ")" + (isClosed ? " — Close Camp" : "");
 
@@ -269,32 +284,51 @@ if (navigator.geolocation) {
 
 document.getElementById('regForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    const btn = document.getElementById('btn');
-    btn.disabled = true;
-    btn.innerText = "नोंदणी सेव्ह होत आहे...";
 
-    fetch(SCRIPT_URL, { method: 'POST', body: new FormData(this) })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status !== "success") {
-            throw new Error("Save failed");
-        }
+    const opt = campSelect.options[campSelect.selectedIndex];
+    const campPhone = (opt && opt.dataset.whatsapp ? opt.dataset.whatsapp : "").replace(/\D/g, "");
 
-        document.getElementById('s_date').innerText = document.getElementById('camp_date').value;
-        document.getElementById('s_camp').innerText = document.getElementById('camp').value;
-        document.getElementById('s_name').innerText = document.getElementById('name').value;
-        document.getElementById('s_contact').innerText = document.getElementById('contact').value;
-        document.getElementById('s_age').innerText = document.getElementById('age').value;
-        document.getElementById('s_bg').innerText = document.getElementById('blood_group').value;
+    const dateVal = document.getElementById('camp_date').value;
+    const campVal = document.getElementById('camp').value;
+    const nameVal = document.getElementById('name').value.trim();
+    const contactVal = document.getElementById('contact').value.trim();
+    const ageVal = document.getElementById('age').value.trim();
+    const bgVal = document.getElementById('blood_group').value;
+    const locVal = document.getElementById('location').value;
 
-        document.getElementById('regForm').classList.add('d-none');
-        document.getElementById('slip').classList.remove('d-none');
-    })
-    .catch(() => {
-        alert("काहीतरी अडचण आली, कृपया पुन्हा प्रयत्न करा.");
-        btn.disabled = false;
-        btn.innerText = "नोंदणी करा";
-    });
+    const text =
+        "🩸 *रक्त संजीवनी महाकुंभ २०२६ - नवीन नोंदणी*\n" +
+        "📅 *दिनांक:* " + dateVal + "\n" +
+        "📍 *शिबिर:* " + campVal + "\n" +
+        "👤 *नाव:* " + nameVal + "\n" +
+        "📞 *मोबाईल:* " + contactVal + "\n" +
+        "🎂 *वय:* " + ageVal + "\n" +
+        "🩸 *रक्तगट:* " + bgVal + "\n" +
+        "📌 *लोकेशन:* " + locVal;
+
+    const waUrl = "https://api.whatsapp.com/send?phone=" + campPhone + "&text=" + encodeURIComponent(text);
+
+    document.getElementById('s_date').innerText = dateVal;
+    document.getElementById('s_camp').innerText = campVal;
+    document.getElementById('s_name').innerText = nameVal;
+    document.getElementById('s_contact').innerText = contactVal;
+    document.getElementById('s_age').innerText = ageVal;
+    document.getElementById('s_bg').innerText = bgVal;
+    document.getElementById('s_camp_wp').innerText = campPhone;
+    document.getElementById('waDirectLink').href = waUrl;
+
+    document.getElementById('regForm').classList.add('d-none');
+    document.getElementById('slip').classList.remove('d-none');
+
+    if (SCRIPT_URL && SCRIPT_URL.startsWith("https://")) {
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: new URLSearchParams(new FormData(this))
+        }).catch(() => {});
+    }
+
+    window.location.href = waUrl;
 });
 </script>
 
