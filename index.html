@@ -4,6 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>रक्त संजीवनी महाकुंभ २०२६ - नोंदणी</title>
+
+    <!-- WhatsApp वर लिंक पाठवताना bg.jpg फोटो प्रिव्ह्यू दिसण्यासाठी Open Graph Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vaibhavrajput84.github.io/rakt-sanjivani-2026/">
+    <meta property="og:title" content="🩸 रक्त संजीवनी महाकुंभ २०२६ - नोंदणी">
+    <meta property="og:description" content="उरण तालुका रक्तदान शिबिर नोंदणी (०६/१२/२०२६ – २०/१२/२०२६). फोटो किंवा लिंकवर क्लिक करून नोंदणी करा.">
+    <meta property="og:image" content="https://vaibhavrajput84.github.io/rakt-sanjivani-2026/bg.jpg">
+    <meta property="og:image:secure_url" content="https://vaibhavrajput84.github.io/rakt-sanjivani-2026/bg.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="🩸 रक्त संजीवनी महाकुंभ २०२६ - नोंदणी">
+    <meta name="twitter:description" content="उरण तालुका रक्तदान शिबिर नोंदणी. फोटो किंवा लिंकवर क्लिक करून नोंदणी करा.">
+    <meta name="twitter:image" content="https://vaibhavrajput84.github.io/rakt-sanjivani-2026/bg.jpg">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
@@ -198,10 +214,10 @@
 const SCRIPT_URL = "";
 const DEFAULT_RANGE = "०६/१२/२०२६ – २०/१२/२०२६";
 
-// प्रत्येक शिबिराचा वेगळा WhatsApp नंबर (91 + 10 अंकी नंबर, फक्त अंक)
+// प्रत्येक शिबिराचा वेगळा WhatsApp नंबर
 const CAMPS = [
-    { key: "pirkon",    name: "कर्मवीर भाऊराव पाटील विद्यालय, पिरकोन", date: "०६/१२/२०२६", iso: "2026-12-06", whatsapp: "8450928057" },
-    { key: "pagote",    name: "रायगड जिल्हा परिषद शाळा, पागोटे",      date: "०६/१२/२०२६", iso: "2026-12-06", whatsapp: "8450928057" },
+    { key: "pirkon",    name: "कर्मवीर भाऊराव पाटील विद्यालय, पिरकोन", date: "०६/१२/२०२६", iso: "2026-12-06", whatsapp: "+918450928057" },
+    { key: "pagote",    name: "रायगड जिल्हा परिषद शाळा, पागोटे",      date: "०६/१२/२०२६", iso: "2026-12-06", whatsapp: "+918450928057" },
     { key: "chirner",   name: "पी. पी. खारपाटील इंम्लिश मीडियम स्कूल, चिरनेर", date: "१३/१२/२०२६", iso: "2026-12-13", whatsapp: "+919004200681" },
     { key: "uran",      name: "इंदिरा गांधी ग्रामीण रुग्णालय, उरण",  date: "१३/१२/२०२६", iso: "2026-12-13", whatsapp: "+919969588412" },
     { key: "jnpt",      name: "जेएनपीटी शॉपिंग सेंटर",                date: "१६/१२/२०२६", iso: "2026-12-16", whatsapp: "+917506227194" },
@@ -286,7 +302,10 @@ document.getElementById('regForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
     const opt = campSelect.options[campSelect.selectedIndex];
-    const campPhone = (opt && opt.dataset.whatsapp ? opt.dataset.whatsapp : "").replace(/\D/g, "");
+    let campPhone = (opt && opt.dataset.whatsapp ? opt.dataset.whatsapp : "").replace(/\D/g, "");
+    if (campPhone.length === 10) {
+        campPhone = "91" + campPhone;
+    }
 
     const dateVal = document.getElementById('camp_date').value;
     const campVal = document.getElementById('camp').value;
